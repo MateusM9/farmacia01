@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicamentos - Farmácia</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>Farmácia</h2>
+                <p>Bem-vindo, {{ nome }}</p>
+            </div>
+            
+            <div class="sidebar-menu">
+                <a href="{{ url_for('dashboard') }}" class="menu-item">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="{{ url_for('medicamentos') }}" class="menu-item active">
+                    <i class="fas fa-pills"></i> Medicamentos
+                </a>
+                <a href="{{ url_for('cadastrar') }}" class="menu-item">
+                    <i class="fas fa-plus-circle"></i> Cadastrar
+                </a>
+                <a href="{{ url_for('movimentacoes') }}" class="menu-item">
+                    <i class="fas fa-exchange-alt"></i> Movimentações
+                </a>
+                <a href="{{ url_for('relatorios') }}" class="menu-item">
+                    <i class="fas fa-chart-bar"></i> Relatórios IA
+                </a>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-bar">
+                <div class="page-title">
+                    <h1>Medicamentos</h1>
+                </div>
+                <div class="user-info">
+                    <span class="user-name">
+                        <i class="fas fa-user-circle"></i> {{ nome }}
+                    </span>
+                    <a href="{{ url_for('logout') }}" class="btn-logout">
+                        <i class="fas fa-sign-out-alt"></i> Sair
+                    </a>
+                </div>
+            </div>
+            
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" class="search-input" id="busca" placeholder="Buscar medicamento...">
+            </div>
+            
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Medicamento</th>
+                            <th>Fabricante</th>
+                            <th>Lotes</th>
+                            <th>Total em Estoque</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-medicamentos">
+                        {% for med in medicamentos %}
+                        <tr>
+                            <td><strong>{{ med[2] }}</strong><br>
+                                <small style="color: #6c757d;">{{ med[1] or 'Sem código' }}</small>
+                            </td>
+                            <td>{{ med[4] or '---' }}</td>
+                            <td>
+                                <button class="btn-icon" onclick="mostrarLotes({{ med[0] }}, '{{ med[2] }}')" title="Ver lotes">
+                                    <i class="fas fa-cubes"></i>
+                                </button>
+                            </td>
+                            <td>
+                                <span class="quantidade-badge">
+                                    {% set total = namespace(value=0) %}
+                                    {% for lote in lotes %}
+                                        {% if lote[1] == med[0] %}
+                                            {% set total.value = total.value + lote[3] %}
+                                        {% endif %}
+                                    {% endfor %}
+                                    {{ total.value }} unidades
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-icon" onclick="movimentar({{ med[0] }})" title="Nova movimentação">
+                                        <i class="fas fa-exchange-alt"></i>
+                                    </button>
+                                    <button class="btn-icon" onclick="adicionarLote({{ med[0] }})" title="Adicionar lote">
+                                        <i class="fas fa-plus-circle"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para mostrar lotes -->
+    <div id="modal-lotes" class="modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <button class="modal-close" onclick="fecharModalLotes()">
+                <i class="fas fa-times"></i>
+            </button>
+            <h2><i class="fas fa-cubes"></i> Lotes do Medicamento: <span id="medicamento-nome"></span></h2>
+            
+            <div id="lotes-lista" style="margin-top: 20px;">
+                <!-- Os lotes serão carregados aqui via JavaScript -->
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function mostrarLotes(medicamentoId, medicamentoNome) {
+            document.getElementById('medicamento-nome').innerText = medicamentoNome;
+            document.getElementById('modal-lotes').style.display = 'block';
+            
+            fetch(`/api/lotes/${medicamentoId}`)
+                .then(response => response.json())
+                .then(data => {
+                    const container = document.getElementById('lotes-lista');
+                    if (data.length === 0) {
+                        container.innerHTML = '<p style="text-align: center; color: #6c757d;">Nenhum lote cadastrado</p>';
+                        return;
+                    }
+                    
+                    container.innerHTML = `
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Lote</th>
+                                    <th>Quantidade</th>
+                                    <th>Validade</th>
+                                    <th>Status</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.map(lote => `
+                                    <tr>
+                                        <td><strong>${lote.lote}</strong></td>
+                                        <td>${lote.quantidade} unid.</td>
+                                        <td>${lote.validade}</td>
+                                        <td>
+                                            ${new Date(lote.validade) < new Date() ? 
+                                                '<span class="status-badge critico">Vencido</span>' : 
+                                                '<span class="status-badge normal">Válido</span>'}
+                                        </td>
+                                        <td>
+                                            <button class="btn-icon" onclick="movimentarLote(${lote.id})" title="Movimentar">
+                                                <i class="fas fa-exchange-alt"></i>
+                                            </button>
+                                         </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                });
+        }
+        
+        function fecharModalLotes() {
+            document.getElementById('modal-lotes').style.display = 'none';
+        }
+        
+        function movimentar(medicamentoId) {
+            window.location.href = `/movimentacoes?medicamento=${medicamentoId}`;
+        }
+        
+        function adicionarLote(medicamentoId) {
+            window.location.href = `/adicionar_lote/${medicamentoId}`;
+        }
+        
+        function movimentarLote(loteId) {
+            window.location.href = `/movimentar_lote/${loteId}`;
+        }
+        
+        // Busca em tempo real
+        document.getElementById('busca').addEventListener('keyup', function() {
+            const busca = this.value.toLowerCase();
+            const linhas = document.querySelectorAll('#tabela-medicamentos tr');
+            
+            linhas.forEach(linha => {
+                const texto = linha.innerText.toLowerCase();
+                if (texto.includes(busca)) {
+                    linha.style.display = '';
+                } else {
+                    linha.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastrar Medicamento - Farmácia</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>Farmácia</h2>
+                <p>Bem-vindo, {{ nome }}</p>
+            </div>
+            
+            <div class="sidebar-menu">
+                <a href="{{ url_for('dashboard') }}" class="menu-item">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="{{ url_for('medicamentos') }}" class="menu-item">
+                    <i class="fas fa-pills"></i> Medicamentos
+                </a>
+                <a href="{{ url_for('cadastrar') }}" class="menu-item active">
+                    <i class="fas fa-plus-circle"></i> Cadastrar
+                </a>
+                <a href="{{ url_for('movimentacoes') }}" class="menu-item">
+                    <i class="fas fa-exchange-alt"></i> Movimentações
+                </a>
+                <a href="{{ url_for('relatorios') }}" class="menu-item">
+                    <i class="fas fa-chart-bar"></i> Relatórios IA
+                </a>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-bar">
+                <div class="page-title">
+                    <h1>Cadastrar Medicamento</h1>
+                </div>
+                <div class="user-info">
+                    <span class="user-name">
+                        <i class="fas fa-user-circle"></i> {{ nome }}
+                    </span>
+                    <a href="{{ url_for('logout') }}" class="btn-logout">
+                        <i class="fas fa-sign-out-alt"></i> Sair
+                    </a>
+                </div>
+            </div>
+            
+            {% if erro %}
+            <div class="alerta-item critical" style="margin-bottom: 20px;">
+                <div class="alerta-icon">
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+                <div class="alerta-content">
+                    <div class="alerta-descricao">{{ erro }}</div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Formulário de Cadastro do Medicamento -->
+            <div class="form-container">
+                <form method="POST" id="form-cadastro">
+                    <div style="background: linear-gradient(135deg, #667eea, #764ba2); padding: 20px; border-radius: 15px; margin-bottom: 25px;">
+                        <h2 style="color: white; margin-bottom: 10px;">
+                            <i class="fas fa-info-circle"></i> Informações Gerais do Medicamento
+                        </h2>
+                        <p style="color: rgba(255,255,255,0.8);">Preencha os dados básicos do medicamento (cadastra uma única vez)</p>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label><i class="fas fa-barcode"></i> Código de Barras</label>
+                            <input type="text" name="codigo" placeholder="Digite o código de barras">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-capsules"></i> Nome do Medicamento *</label>
+                            <input type="text" name="nome" required placeholder="Digite o nome do medicamento">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-flask"></i> Princípio Ativo</label>
+                            <input type="text" name="principio" placeholder="Princípio ativo">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-industry"></i> Fabricante</label>
+                            <input type="text" name="fabricante" placeholder="Fabricante">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-tag"></i> Categoria</label>
+                            <select name="categoria">
+                                <option value="">Selecione...</option>
+                                <option value="Analgésico">Analgésico</option>
+                                <option value="Antibiótico">Antibiótico</option>
+                                <option value="Anti-inflamatório">Anti-inflamatório</option>
+                                <option value="Antialérgico">Antialérgico</option>
+                                <option value="Outros">Outros</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-map-marker-alt"></i> Localização</label>
+                            <input type="text" name="localizacao" placeholder="Ex: Prateleira A, Corredor 1">
+                        </div>
+                    </div>
+                    
+                    <div style="background: linear-gradient(135deg, #2c7da0, #61a5c2); padding: 20px; border-radius: 15px; margin-bottom: 25px;">
+                        <h2 style="color: white; margin-bottom: 10px;">
+                            <i class="fas fa-boxes"></i> Informações do Lote
+                        </h2>
+                        <p style="color: rgba(255,255,255,0.8);">Um medicamento pode ter vários lotes com validades diferentes</p>
+                    </div>
+                    
+                    <div id="lotes-container">
+                        <div class="lote-item" data-lote-index="0">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                <h3 style="color: #1e293b;"><i class="fas fa-cube"></i> Lote #1</h3>
+                                <button type="button" class="btn-icon" onclick="removerLote(0)" style="background: #fee2e2; color: #ef4444;">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label><i class="fas fa-hashtag"></i> Número do Lote *</label>
+                                    <input type="text" name="lote_numero_0" required placeholder="Número do lote">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label><i class="fas fa-calendar-alt"></i> Data de Validade *</label>
+                                    <input type="date" name="lote_validade_0" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label><i class="fas fa-box"></i> Quantidade Inicial *</label>
+                                    <input type="number" name="lote_quantidade_0" required min="0" value="0">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label><i class="fas fa-chart-line"></i> Quantidade Mínima *</label>
+                                    <input type="number" name="lote_minimo_0" required min="1" value="10">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label><i class="fas fa-dollar-sign"></i> Preço de Compra</label>
+                                    <input type="number" step="0.01" name="lote_preco_compra_0" placeholder="0,00">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label><i class="fas fa-dollar-sign"></i> Preço de Venda</label>
+                                    <input type="number" step="0.01" name="lote_preco_venda_0" placeholder="0,00">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin: 20px 0;">
+                        <button type="button" class="btn-primary" onclick="adicionarLote()" style="background: linear-gradient(135deg, #94a3b8, #64748b);">
+                            <i class="fas fa-plus-circle"></i> Adicionar Outro Lote
+                        </button>
+                    </div>
+                    
+                    <div style="text-align: center;">
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-save"></i> Cadastrar Medicamento e Lotes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let loteCount = 1;
+        
+        function adicionarLote() {
+            const container = document.getElementById('lotes-container');
+            const novoLote = document.createElement('div');
+            novoLote.className = 'lote-item';
+            novoLote.setAttribute('data-lote-index', loteCount);
+            novoLote.style.marginTop = '20px';
+            novoLote.style.borderTop = '2px solid #e2e8f0';
+            novoLote.style.paddingTop = '20px';
+            
+            novoLote.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h3 style="color: #1e293b;"><i class="fas fa-cube"></i> Lote #${loteCount + 1}</h3>
+                    <button type="button" class="btn-icon" onclick="removerLote(${loteCount})" style="background: #fee2e2; color: #ef4444;">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label><i class="fas fa-hashtag"></i> Número do Lote *</label>
+                        <input type="text" name="lote_numero_${loteCount}" required placeholder="Número do lote">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar-alt"></i> Data de Validade *</label>
+                        <input type="date" name="lote_validade_${loteCount}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-box"></i> Quantidade Inicial *</label>
+                        <input type="number" name="lote_quantidade_${loteCount}" required min="0" value="0">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-chart-line"></i> Quantidade Mínima *</label>
+                        <input type="number" name="lote_minimo_${loteCount}" required min="1" value="10">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-dollar-sign"></i> Preço de Compra</label>
+                        <input type="number" step="0.01" name="lote_preco_compra_${loteCount}" placeholder="0,00">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-dollar-sign"></i> Preço de Venda</label>
+                        <input type="number" step="0.01" name="lote_preco_venda_${loteCount}" placeholder="0,00">
+                    </div>
+                </div>
+            `;
+            
+            container.appendChild(novoLote);
+            loteCount++;
+        }
+        
+        function removerLote(index) {
+            const loteElement = document.querySelector(`.lote-item[data-lote-index='${index}']`);
+            if (loteElement && document.querySelectorAll('.lote-item').length > 1) {
+                loteElement.remove();
+            } else {
+                alert('Você deve manter pelo menos um lote!');
+            }
+        }
+    </script>
+    
+    <style>
+        .lote-item {
+            animation: slideDown 0.3s ease;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</body>
+</html>

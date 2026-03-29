@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movimentações - Farmácia</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>Farmácia</h2>
+                <p>Bem-vindo, {{ nome }}</p>
+            </div>
+            
+            <div class="sidebar-menu">
+                <a href="{{ url_for('dashboard') }}" class="menu-item">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="{{ url_for('medicamentos') }}" class="menu-item">
+                    <i class="fas fa-pills"></i> Medicamentos
+                </a>
+                <a href="{{ url_for('cadastrar') }}" class="menu-item">
+                    <i class="fas fa-plus-circle"></i> Cadastrar
+                </a>
+                <a href="{{ url_for('movimentacoes') }}" class="menu-item active">
+                    <i class="fas fa-exchange-alt"></i> Movimentações
+                </a>
+                <a href="{{ url_for('relatorios') }}" class="menu-item">
+                    <i class="fas fa-chart-bar"></i> Relatórios IA
+                </a>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-bar">
+                <div class="page-title">
+                    <h1>Movimentações</h1>
+                </div>
+                <div class="user-info">
+                    <span class="user-name">
+                        <i class="fas fa-user-circle"></i> {{ nome }}
+                    </span>
+                    <a href="{{ url_for('logout') }}" class="btn-logout">
+                        <i class="fas fa-sign-out-alt"></i> Sair
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Filtros e busca -->
+            <div style="display: flex; gap: 15px; margin-bottom: 25px; flex-wrap: wrap;">
+                <div style="flex: 2; min-width: 300px; position: relative;">
+                    <i class="fas fa-search" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #a0aec0;"></i>
+                    <input type="text" 
+                           class="search-input" 
+                           style="padding-left: 45px;"
+                           placeholder="Buscar por medicamento ou responsável...">
+                </div>
+                
+                <div style="flex: 1; min-width: 200px;">
+                    <select class="search-input" style="padding: 15px;">
+                        <option value="">Todas as movimentações</option>
+                        <option value="entrada">📥 Entradas</option>
+                        <option value="saida">📤 Saídas</option>
+                    </select>
+                </div>
+                
+                <div style="flex: 1; min-width: 200px;">
+                    <select class="search-input" style="padding: 15px;">
+                        <option value="">Últimos 7 dias</option>
+                        <option value="">Últimos 15 dias</option>
+                        <option value="">Últimos 30 dias</option>
+                        <option value="">Últimos 90 dias</option>
+                        <option value="">Este mês</option>
+                        <option value="">Mês passado</option>
+                    </select>
+                </div>
+                
+                <button class="btn-primary" style="padding: 15px 25px;" onclick="window.location.href='#nova-movimentacao'">
+                    <i class="fas fa-plus"></i> Nova Movimentação
+                </button>
+            </div>
+            
+            <!-- Cards de resumo -->
+            <div class="cards-grid" style="margin-bottom: 25px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+                <div class="card primary" style="padding: 20px;">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <div style="background: rgba(44, 125, 160, 0.1); width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--primary-color); font-size: 24px;">
+                            <i class="fas fa-exchange-alt"></i>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 24px; margin: 0;">{{ movimentacoes|length }}</h3>
+                            <p style="margin: 0; color: #6c757d; font-size: 13px;">Total de movimentações</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card success" style="padding: 20px;">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <div style="background: rgba(42, 157, 143, 0.1); width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--success-color); font-size: 24px;">
+                            <i class="fas fa-arrow-down"></i>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 24px; margin: 0;">
+                                {% set entradas = 0 %}
+                                {% for mov in movimentacoes %}
+                                    {% if mov[1] == 'entrada' %}
+                                        {% set entradas = entradas + 1 %}
+                                    {% endif %}
+                                {% endfor %}
+                                {{ entradas }}
+                            </h3>
+                            <p style="margin: 0; color: #6c757d; font-size: 13px;">Entradas</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card warning" style="padding: 20px;">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <div style="background: rgba(233, 196, 106, 0.1); width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--warning-color); font-size: 24px;">
+                            <i class="fas fa-arrow-up"></i>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 24px; margin: 0;">
+                                {% set saidas = 0 %}
+                                {% for mov in movimentacoes %}
+                                    {% if mov[1] == 'saida' %}
+                                        {% set saidas = saidas + 1 %}
+                                    {% endif %}
+                                {% endfor %}
+                                {{ saidas }}
+                            </h3>
+                            <p style="margin: 0; color: #6c757d; font-size: 13px;">Saídas</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card" style="padding: 20px; background: linear-gradient(135deg, #667eea, #764ba2);">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <div style="background: rgba(255,255,255,0.2); width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px;">
+                            <i class="fas fa-boxes"></i>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 24px; margin: 0; color: white;">{{ movimentacoes|length }}</h3>
+                            <p style="margin: 0; color: rgba(255,255,255,0.8); font-size: 13px;">Itens movimentados</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tabela de movimentações -->
+            <div class="table-container">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="color: #1e293b; font-size: 18px; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-history" style="color: var(--primary-color);"></i>
+                        Histórico de Movimentações
+                    </h2>
+                    <div>
+                        <button class="btn-icon" onclick="exportarExcel()" title="Exportar para Excel">
+                            <i class="fas fa-file-excel"></i>
+                        </button>
+                        <button class="btn-icon" onclick="exportarPDF()" title="Exportar para PDF">
+                            <i class="fas fa-file-pdf"></i>
+                        </button>
+                        <button class="btn-icon" onclick="window.print()" title="Imprimir">
+                            <i class="fas fa-print"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <table class="table" id="movimentacoes-table">
+                    <thead>
+                        <tr>
+                            <th>Medicamento</th>
+                            <th>Tipo</th>
+                            <th>Quantidade</th>
+                            <th>Data/Hora</th>
+                            <th>Responsável</th>
+                            <th>Observação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for mov in movimentacoes %}
+                        <tr>
+                            <td>
+                                <strong>{{ mov[0] }}</strong>
+                            </td>
+                            <td>
+                                {% if mov[1] == 'entrada' %}
+                                <span class="status-badge normal" style="background: rgba(42, 157, 143, 0.1); color: #2a9d8f;">
+                                    <i class="fas fa-arrow-down"></i> Entrada
+                                </span>
+                                {% else %}
+                                <span class="status-badge warning" style="background: rgba(233, 196, 106, 0.1); color: #e9c46a;">
+                                    <i class="fas fa-arrow-up"></i> Saída
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td><span class="quantidade-badge">{{ mov[2] }} unid.</span></td>
+                            <td>
+                                <i class="far fa-calendar-alt" style="margin-right: 5px; color: #94a3b8;"></i>
+                                {{ mov[3] }}
+                            </td>
+                            <td>
+                                <i class="far fa-user" style="margin-right: 5px; color: #94a3b8;"></i>
+                                {{ mov[4] }}
+                            </td>
+                            <td>
+                                {% if mov[5] %}
+                                <span title="{{ mov[5] }}" style="cursor: help;">
+                                    <i class="far fa-comment-dots" style="color: #94a3b8;"></i>
+                                    {{ mov[5]|truncate(30) }}
+                                </span>
+                                {% else %}
+                                <span style="color: #cbd5e0;">---</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                
+                <!-- Paginação simples -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
+                    <div class="result-count" style="margin-top: 0;">
+                        <i class="fas fa-list"></i>
+                        Mostrando <strong>{{ movimentacoes|length }}</strong> movimentações
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn-icon" disabled style="opacity: 0.5;"><i class="fas fa-chevron-left"></i></button>
+                        <span style="padding: 8px 16px; background: var(--primary-color); color: white; border-radius: 8px;">1</span>
+                        <button class="btn-icon" disabled style="opacity: 0.5;"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Seção para nova movimentação rápida -->
+            <div id="nova-movimentacao" style="margin-top: 30px;">
+                <div style="background: linear-gradient(135deg, #667eea, #764ba2); padding: 30px; border-radius: 20px;">
+                    <h2 style="color: white; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-plus-circle"></i>
+                        Nova Movimentação Rápida
+                    </h2>
+                    
+                    <div style="background: white; padding: 25px; border-radius: 15px;">
+                        <form id="form-movimentacao-rapida" onsubmit="event.preventDefault(); registrarMovimentacaoRapida();">
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                                <div class="form-group" style="margin: 0;">
+                                    <label><i class="fas fa-pills"></i> Medicamento:</label>
+                                    <select name="medicamento_id" required id="medicamento-select">
+                                        <option value="">Selecione um medicamento...</option>
+                                        {% for med in medicamentos %}
+                                        <option value="{{ med[0] }}">{{ med[2] }} (Estoque: {{ med[4] }})</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group" style="margin: 0;">
+                                    <label><i class="fas fa-tag"></i> Tipo:</label>
+                                    <select name="tipo" required>
+                                        <option value="entrada">📥 Entrada</option>
+                                        <option value="saida">📤 Saída</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group" style="margin: 0;">
+                                    <label><i class="fas fa-sort-numeric-up"></i> Quantidade:</label>
+                                    <input type="number" name="quantidade" required min="1" placeholder="Quantidade">
+                                </div>
+                                
+                                <div class="form-group" style="margin: 0;">
+                                    <label><i class="fas fa-comment"></i> Observação:</label>
+                                    <input type="text" name="observacao" placeholder="Observação (opcional)">
+                                </div>
+                                
+                                <div style="display: flex; align-items: flex-end;">
+                                    <button type="submit" class="btn-primary" style="width: 100%;">
+                                        <i class="fas fa-save"></i> Registrar
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    
+    <script>
+        function registrarMovimentacaoRapida() {
+            const form = document.getElementById('form-movimentacao-rapida');
+            const formData = new FormData(form);
+            
+            fetch('/movimentacoes', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.sucesso) {
+                    alert('Movimentação registrada com sucesso!');
+                    location.reload();
+                } else {
+                    alert('Erro: ' + data.erro);
+                }
+            })
+            .catch(error => {
+                alert('Erro ao registrar movimentação');
+            });
+        }
+        
+        function exportarExcel() {
+            alert('Função de exportar Excel será implementada');
+        }
+        
+        function exportarPDF() {
+            alert('Função de exportar PDF será implementada');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastrar Medicamento - Farmácia</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>Farmácia</h2>
+                <p>Bem-vindo, {{ nome }}</p>
+            </div>
+            
+            <div class="sidebar-menu">
+                <a href="{{ url_for('dashboard') }}" class="menu-item">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="{{ url_for('medicamentos') }}" class="menu-item">
+                    <i class="fas fa-pills"></i> Medicamentos
+                </a>
+                <a href="{{ url_for('cadastrar') }}" class="menu-item active">
+                    <i class="fas fa-plus-circle"></i> Cadastrar
+                </a>
+                <a href="{{ url_for('movimentacoes') }}" class="menu-item">
+                    <i class="fas fa-exchange-alt"></i> Movimentações
+                </a>
+                <a href="{{ url_for('relatorios') }}" class="menu-item">
+                    <i class="fas fa-chart-bar"></i> Relatórios IA
+                </a>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-bar">
+                <div class="page-title">
+                    <h1>Cadastrar Medicamento</h1>
+                </div>
+                <div class="user-info">
+                    <span class="user-name">
+                        <i class="fas fa-user-circle"></i> {{ nome }}
+                    </span>
+                    <a href="{{ url_for('logout') }}" class="btn-logout">
+                        <i class="fas fa-sign-out-alt"></i> Sair
+                    </a>
+                </div>
+            </div>
+            
+            {% if erro %}
+            <div class="alerta-item critical" style="margin-bottom: 20px;">
+                <div class="alerta-icon">
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+                <div class="alerta-content">
+                    <div class="alerta-descricao">{{ erro }}</div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Formulário -->
+            <div class="form-container">
+                <form method="POST" onsubmit="return validateForm('form-cadastro')" id="form-cadastro">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Código de Barras</label>
+                            <input type="text" name="codigo" placeholder="Digite o código de barras">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Nome do Medicamento *</label>
+                            <input type="text" name="nome" required placeholder="Digite o nome">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Princípio Ativo</label>
+                            <input type="text" name="principio" placeholder="Princípio ativo">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Fabricante</label>
+                            <input type="text" name="fabricante" placeholder="Fabricante">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Categoria</label>
+                            <select name="categoria">
+                                <option value="">Selecione...</option>
+                                <option value="Analgésico">Analgésico</option>
+                                <option value="Antibiótico">Antibiótico</option>
+                                <option value="Anti-inflamatório">Anti-inflamatório</option>
+                                <option value="Antialérgico">Antialérgico</option>
+                                <option value="Outros">Outros</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Quantidade Inicial *</label>
+                            <input type="number" name="quantidade" required min="0" value="0">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Quantidade Mínima *</label>
+                            <input type="number" name="minimo" required min="1" value="10">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Preço de Compra (R$)</label>
+                            <input type="text" name="preco_compra" class="price-input" placeholder="0,00">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Preço de Venda (R$)</label>
+                            <input type="text" name="preco_venda" class="price-input" placeholder="0,00">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Data de Validade *</label>
+                            <input type="date" name="validade" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Lote</label>
+                            <input type="text" name="lote" placeholder="Número do lote">
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label>Localização na Farmácia</label>
+                            <input type="text" name="localizacao" placeholder="Ex: Prateleira A, Corredor 1">
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center;">
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-save"></i> Salvar Medicamento
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

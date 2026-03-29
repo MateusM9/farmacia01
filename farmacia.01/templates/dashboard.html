@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Farmácia</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f7fc;
+        }
+
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: white;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 25px;
+            border-bottom: 1px solid #eef2f6;
+        }
+
+        .sidebar-header h2 {
+            color: #2c7da0;
+            font-size: 24px;
+        }
+
+        .sidebar-header p {
+            color: #6c757d;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 25px;
+            color: #1e293b;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .menu-item i {
+            width: 24px;
+            margin-right: 12px;
+            font-size: 18px;
+        }
+
+        .menu-item:hover {
+            background: linear-gradient(90deg, rgba(44, 125, 160, 0.1), transparent);
+            color: #2c7da0;
+        }
+
+        .menu-item.active {
+            background: linear-gradient(90deg, #2c7da0, transparent);
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 30px;
+        }
+
+        .top-bar {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .page-title h1 {
+            color: #1e293b;
+            font-size: 24px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-name {
+            font-weight: 500;
+            color: #1e293b;
+        }
+
+        .btn-logout {
+            padding: 8px 20px;
+            background: #e76f51;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: #d64f2a;
+        }
+
+        /* Cards */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        .card.primary .card-icon {
+            background: rgba(44, 125, 160, 0.1);
+            color: #2c7da0;
+        }
+
+        .card.success .card-icon {
+            background: rgba(42, 157, 143, 0.1);
+            color: #2a9d8f;
+        }
+
+        .card.warning .card-icon {
+            background: rgba(233, 196, 106, 0.1);
+            color: #e9c46a;
+        }
+
+        .card.danger .card-icon {
+            background: rgba(231, 111, 81, 0.1);
+            color: #e76f51;
+        }
+
+        .card-info h3 {
+            font-size: 32px;
+            margin-bottom: 5px;
+            color: #1e293b;
+        }
+
+        .card-info p {
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        /* Alertas */
+        .alertas-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+
+        .alertas-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .alertas-header h2 {
+            color: #1e293b;
+            font-size: 18px;
+        }
+
+        .alertas-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .alerta-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-radius: 10px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .alerta-item.critical {
+            background: rgba(231, 111, 81, 0.1);
+            border-left: 4px solid #e76f51;
+        }
+
+        .alerta-item.warning {
+            background: rgba(233, 196, 106, 0.1);
+            border-left: 4px solid #e9c46a;
+        }
+
+        .alerta-item.info {
+            background: rgba(44, 125, 160, 0.1);
+            border-left: 4px solid #2c7da0;
+        }
+
+        .alerta-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 20px;
+        }
+
+        .alerta-content {
+            flex: 1;
+        }
+
+        .alerta-titulo {
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .alerta-descricao {
+            color: #6c757d;
+            font-size: 13px;
+        }
+
+        .badge {
+            background: #e9ecef;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #495057;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>Farmácia</h2>
+                <p>Bem-vindo, {{ nome }}</p>
+            </div>
+            
+            <div class="sidebar-menu">
+                <a href="{{ url_for('dashboard') }}" class="menu-item active">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="{{ url_for('medicamentos') }}" class="menu-item">
+                    <i class="fas fa-pills"></i> Medicamentos
+                </a>
+                <a href="{{ url_for('cadastrar') }}" class="menu-item">
+                    <i class="fas fa-plus-circle"></i> Cadastrar
+                </a>
+                <a href="{{ url_for('movimentacoes') }}" class="menu-item">
+                    <i class="fas fa-exchange-alt"></i> Movimentações
+                </a>
+                <a href="{{ url_for('relatorios') }}" class="menu-item">
+                    <i class="fas fa-chart-bar"></i> Relatórios IA
+                </a>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-bar">
+                <div class="page-title">
+                    <h1>Dashboard</h1>
+                </div>
+                <div class="user-info">
+                    <span class="user-name">
+                        <i class="fas fa-user-circle"></i> {{ nome }}
+                    </span>
+                    <a href="{{ url_for('logout') }}" class="btn-logout">
+                        <i class="fas fa-sign-out-alt"></i> Sair
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Cards -->
+            <div class="cards-grid">
+                <div class="card primary">
+                    <div class="card-icon">
+                        <i class="fas fa-pills"></i>
+                    </div>
+                    <div class="card-info">
+                        <h3>{{ total_medicamentos }}</h3>
+                        <p>Medicamentos</p>
+                    </div>
+                </div>
+                
+                <div class="card success">
+                    <div class="card-icon">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                    <div class="card-info">
+                        <h3>{{ total_itens }}</h3>
+                        <p>Itens em estoque</p>
+                    </div>
+                </div>
+                
+                <div class="card warning">
+                    <div class="card-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="card-info">
+                        <h3>{{ estoque_baixo }}</h3>
+                        <p>Estoque baixo</p>
+                    </div>
+                </div>
+                
+                <div class="card danger">
+                    <div class="card-icon">
+                        <i class="fas fa-times-circle"></i>
+                    </div>
+                    <div class="card-info">
+                        <h3>{{ zerados }}</h3>
+                        <p>Em falta</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Alertas da IA -->
+            <div class="alertas-container">
+                <div class="alertas-header">
+                    <h2><i class="fas fa-robot"></i> Alertas da IA</h2>
+                    <span class="badge">Sistema Inteligente</span>
+                </div>
+                
+                <div class="alertas-grid">
+                    {% if alertas.vencidos %}
+                        {% for vencido in alertas.vencidos %}
+                        <div class="alerta-item critical">
+                            <div class="alerta-icon">
+                                <i class="fas fa-skull-crosswalk"></i>
+                            </div>
+                            <div class="alerta-content">
+                                <div class="alerta-titulo">⚠️ Medicamento Vencido</div>
+                                <div class="alerta-descricao">
+                                    {{ vencido[1] }} - Lote: {{ vencido[4] }} 
+                                    (Validade: {{ vencido[2] }})
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    {% if alertas.vencendo %}
+                        {% for vencendo in alertas.vencendo %}
+                        <div class="alerta-item warning">
+                            <div class="alerta-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="alerta-content">
+                                <div class="alerta-titulo">⏰ Próximo ao Vencimento</div>
+                                <div class="alerta-descricao">
+                                    {{ vencendo[1] }} - Vence em {{ vencendo[2] }}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    {% if alertas.estoque_baixo %}
+                        {% for baixo in alertas.estoque_baixo %}
+                        <div class="alerta-item warning">
+                            <div class="alerta-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="alerta-content">
+                                <div class="alerta-titulo">📦 Estoque Baixo</div>
+                                <div class="alerta-descricao">
+                                    {{ baixo[1] }} - Estoque: {{ baixo[2] }} | Mínimo: {{ baixo[3] }}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    {% if alertas.zerados %}
+                        {% for zerado in alertas.zerados %}
+                        <div class="alerta-item critical">
+                            <div class="alerta-icon">
+                                <i class="fas fa-times-circle"></i>
+                            </div>
+                            <div class="alerta-content">
+                                <div class="alerta-titulo">❌ Medicamento em Falta</div>
+                                <div class="alerta-descricao">
+                                    {{ zerado[1] }} - Mínimo recomendado: {{ zerado[2] }}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    {% if not alertas.vencidos and not alertas.vencendo and not alertas.estoque_baixo and not alertas.zerados %}
+                        <div class="alerta-item info">
+                            <div class="alerta-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="alerta-content">
+                                <div class="alerta-titulo">✅ Tudo OK</div>
+                                <div class="alerta-descricao">
+                                    Nenhum alerta no momento. Estoque está normal.
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
